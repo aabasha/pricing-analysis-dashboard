@@ -1,38 +1,71 @@
 import streamlit
+import pandas
 
-streamlit.title("Pricing Analysis Dashboard")
 
-streamlit.write("Welcome to our pricing analysis application")
+streamlit.set_page_config(
 
-streamlit.subheader("Business Overview")
-
-streamlit.metric(
-    label="Total Revenue",
-    value="125.00",
-    delta="12%",
+    page_title="Pricing Analysis Dashboard",
+    page_icon="📊",
+    layout="wide",
 )
 
-streamlit.metric(
-    label="Total Shipment",
-    value="8,450",
-    delta="350",
+# Load shipment data
+df = pandas.read_csv("data/shipments.csv")
+
+# Calculate business metrics
+df["profit"] = df["selling_price"] - df["cost"]
+
+df["profit_margin"] = (
+    df["profit"] / df["selling_price"]
+) * 100
+
+# Calculate overall KPIs
+total_revenue = df["selling_price"].sum()
+total_cost = df["cost"].sum()
+total_profit = df["profit"].sum()
+
+overall_profit_margin = (
+    total_profit / total_revenue
+) * 100
+
+# Dashboard title
+streamlit.title("Pricing Analysis Dashboard")
+
+streamlit.write("Shipment performance and pricing overview")
+
+streamlit.divider()
+
+# Buisness KPIs
+streamlit.subheader("Business Overview")
+
+col1, col2, col3, col4 = streamlit.columns(4)
+
+col1.metric(
+    "Total Cost",
+    f"${total_cost:,.2f}"
+)
+
+col2.metric(
+    "Totol Revenue",
+    f"${total_revenue:.2f}"
+)
+
+col3.metric(
+    "Total Profit",
+    f"${total_profit:.2f}"
+)
+
+col4.metric(
+    "Profit Margin",
+    f"{overall_profit_margin:.2f}%"
 )
 
 streamlit.divider()
 
-streamlit.subheader("Shipment Filter")
+# Shipment Data
+streamlit.subheader("Shipment Details")
 
-country = streamlit.selectbox(
-    "Select Country",
-    ["All", "UK", "Germany", "France", "USA"]
+streamlit.dataframe(
+    df,
+    use_container_width=True
 )
-
-min_weight = streamlit.slider(
-    "Minimum Shipment Weight (KG)",
-    min_value=0,
-    max_value=50,
-    value=5
-)
-
-streamlit.write("Selected Country:", country)
-streamlit.write("Minimum Weight", min_weight, "KG")
