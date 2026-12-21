@@ -1,15 +1,14 @@
 import streamlit as strmlt
 
-from services.resources import load_shipments
-from services.data_processor import process_shipments
+from services.data_processor import get_processed_shipments
 from ui.charts import create_revenue_chart, create_profit_chart, create_profit_margin_chart
 
 strmlt.title("Pricing Analysis Dashboard")
 strmlt.subheader("Business Performance Overview")
 
 # Load and process shipment data
-df = load_shipments()
-df = process_shipments(df)
+
+df = get_processed_shipments()
 
 # Calculate overall KPIs
 total_revenue = df["total_revenue"].sum()

@@ -1,6 +1,11 @@
 import pandas
-
+from services.resources import load_shipments
 # df = pandas.read_csv("data/shipments.csv")
+
+
+def get_processed_shipments():
+    df = load_shipments()
+    return process_shipments(df)
 
 
 def process_shipments(df: pandas) -> pandas:
