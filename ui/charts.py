@@ -89,3 +89,21 @@ def create_profit_margin_chart(df):
     )
 
     return fig
+
+
+def plot_profit_comparison(df):
+    fig = px.bar(
+        df,
+        x="Scenario",
+        y="Profit",
+        text_auto=".2f",
+        title="Profit by Pricing Scenario"
+    )
+
+    fig.update_layout(
+        yaxis_title="Profit ($)",
+        xaxis_title="",
+        showlegend=False
+    )
+
+    return fig
