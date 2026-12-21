@@ -68,6 +68,16 @@ if uploaded_file is not None:
         if (uploaded_df["quantity"] % 1 != 0).any():
             errors.append("Quantity must contain whole numbers.")
 
+        # Check duplicate shipment IDs within the uploaded file
+        duplicate_ids = uploaded_df[
+            uploaded_df["shipment_id"].duplicated(keep=False)
+        ]["shipment_id"].unique()
+
+        if len(duplicate_ids) > 0:
+            errors.append(
+                f"Duplicate shipment IDs found: {list(duplicate_ids)}"
+            )
+
         # Check numeric columns
         for column in numeric_columns:
             if not pd.api.types.is_numeric_dtype(uploaded_df[column]):

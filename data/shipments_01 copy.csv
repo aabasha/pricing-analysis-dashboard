@@ -1,6 +1,6 @@
 shipment_id,country,weight,cost,selling_price,quantity
 SH001,UK,2.5,8.5,12,100
-SH002,Germany,5.0,11,16,150
+SH001,Germany,5.0,11,16,150
 SH003,KSA,0,7,10,120
 SH004,UK,8.0,15,19,80
 SH005,France,4.5,9,14,90
