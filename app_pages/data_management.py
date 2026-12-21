@@ -1,6 +1,10 @@
 import streamlit as st
 import pandas as pd
 
+from database.repository import get_existing_shipment_ids
+from database.repository import import_shipments
+
+
 st.title("Data Management")
 st.write("Import, validate, and manage shipment data.")
 
@@ -78,6 +82,20 @@ if uploaded_file is not None:
                 f"Duplicate shipment IDs found: {list(duplicate_ids)}"
             )
 
+        # Get existing shipment IDs from PostgreSQL
+        existing_ids = get_existing_shipment_ids()
+
+        # Check duplicate shipment IDs in the database
+        database_duplicates = uploaded_df[
+            uploaded_df["shipment_id"].isin(existing_ids)
+        ]["shipment_id"].unique()
+
+        if len(database_duplicates) > 0:
+            st.warning(
+                f"These shipment IDs already exist and will be skipped: "
+                f"{list(database_duplicates)}"
+            )
+
         # Check numeric columns
         for column in numeric_columns:
             if not pd.api.types.is_numeric_dtype(uploaded_df[column]):
@@ -91,6 +109,17 @@ if uploaded_file is not None:
         else:
             st.success("Data validation passed.")
 
+        if not errors:
+            st.divider()
+
+            if st.button("Import Shipments", type="primary"):
+
+                imported_count, skipped_count = import_shipments(uploaded_df)
+
+                st.success(
+                    f"Import completed: {imported_count} records imported, "
+                    f"{skipped_count} records skipped."
+                )
         st.subheader("Data Preview")
 
         st.dataframe(

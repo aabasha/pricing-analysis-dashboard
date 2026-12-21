@@ -7,6 +7,24 @@ from database.models import Shipment, Country
 from database.connection import create_database_engine
 
 
+def get_existing_shipment_ids():
+
+    engine = create_database_engine()
+
+    try:
+        with Session(engine) as session:
+            existing_ids = set(
+                session.scalars(
+                    select(Shipment.shipment_id)
+                ).all()
+            )
+
+        return existing_ids
+
+    finally:
+        engine.dispose()
+
+
 def get_all_shipments(engine):
 
     with engine.connect() as connection:
