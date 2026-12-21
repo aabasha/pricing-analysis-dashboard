@@ -84,7 +84,9 @@ if uploaded_file is not None:
 
         # Get existing shipment IDs from PostgreSQL
         existing_ids = get_existing_shipment_ids()
-
+        new_records = uploaded_df[
+            uploaded_df["shipment_id"].isin(existing_ids)
+        ]
         # Check duplicate shipment IDs in the database
         database_duplicates = uploaded_df[
             uploaded_df["shipment_id"].isin(existing_ids)
@@ -109,7 +111,8 @@ if uploaded_file is not None:
         else:
             st.success("Data validation passed.")
 
-        if not errors:
+        if not errors and not new_records.empty:
+
             st.divider()
 
             if st.button("Import Shipments", type="primary"):
@@ -120,6 +123,9 @@ if uploaded_file is not None:
                     f"Import completed: {imported_count} records imported, "
                     f"{skipped_count} records skipped."
                 )
+        elif not errors and new_records.empty:
+            st.info(
+                "All uploaded shipments already exist in the database. Nothing to import.")
         st.subheader("Data Preview")
 
         st.dataframe(
