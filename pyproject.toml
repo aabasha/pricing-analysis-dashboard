@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "pandas",
+    "plotly>=7.2.0",
     "psycopg[binary]>=3.3.10",
     "sqlalchemy>=2.1.10",
     "streamlit",
