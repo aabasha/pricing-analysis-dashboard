@@ -1,0 +1,102 @@
+import pandas as pd
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
+
+from database.models import Shipment, Country
+from database.connection import create_database_engine
+
+
+def get_all_shipments():
+    engine = create_database_engine()
+
+    with Session(engine) as session:
+
+        statement = (
+            select(Shipment)
+            .options(joinedload(Shipment.country))
+        )
+
+        shipments = session.scalars(statement).all()
+
+    engine.dispose()
+
+    return shipments
+
+
+COUNTRY_MAPPING = {
+    "UK": ("GB", "United Kingdom"),
+    "Germany": ("DE", "Germany"),
+    "KSA": ("SA", "Saudi Arabia"),
+    "France": ("FR", "France"),
+}
+
+
+def import_shipments(df: pd.DataFrame):
+
+    engine = create_database_engine()
+
+    imported_count = 0
+    skipped_count = 0
+
+    try:
+        with Session(engine) as session:
+
+            with session.begin():
+
+                countries = {}
+
+                for csv_country in df["country"].unique():
+
+                    if csv_country not in COUNTRY_MAPPING:
+                        raise ValueError(
+                            f"Unknown country: {csv_country}"
+                        )
+
+                    country_code, country_name = COUNTRY_MAPPING[csv_country]
+
+                    country = session.scalar(
+                        select(Country).where(
+                            Country.country_code == country_code
+                        )
+                    )
+
+                    if country is None:
+                        country = Country(
+                            country_code=country_code,
+                            country_name=country_name
+                        )
+
+                        session.add(country)
+                        session.flush()
+
+                    countries[csv_country] = country
+
+                existing_ids = set(
+                    session.scalars(
+                        select(Shipment.shipment_id)
+                    ).all()
+                )
+
+                for _, row in df.iterrows():
+
+                    if row["shipment_id"] in existing_ids:
+                        skipped_count += 1
+                        continue
+
+                    shipment = Shipment(
+                        shipment_id=row["shipment_id"],
+                        country_id=countries[row["country"]].id,
+                        weight=row["weight"],
+                        cost=row["cost"],
+                        selling_price=row["selling_price"],
+                        quantity=row["quantity"]
+                    )
+
+                    session.add(shipment)
+                    imported_count += 1
+
+    finally:
+        engine.dispose()
+
+    return imported_count, skipped_count
