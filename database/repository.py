@@ -10,18 +10,30 @@ from database.connection import create_database_engine
 def get_all_shipments():
     engine = create_database_engine()
 
-    with Session(engine) as session:
+    try:
+        with engine.connect() as connection:
+            query = """
+                    SELECT
+                        s.shipment_id,
+                        c.country_name,
+                        c.country_code,
+                        s.weight,
+                        s.cost,
+                        s.selling_price,
+                        s.quantity
+                    FROM shipments s
+                    JOIN countries c
+                        ON s.country_id = c.id
+                    ORDER BY s.shipment_id                    
+            """
+            df = pd.read_sql(
+                query,
+                connection
+            )
 
-        statement = (
-            select(Shipment)
-            .options(joinedload(Shipment.country))
-        )
-
-        shipments = session.scalars(statement).all()
-
-    engine.dispose()
-
-    return shipments
+        return df
+    finally:
+        engine.dispose()
 
 
 COUNTRY_MAPPING = {
