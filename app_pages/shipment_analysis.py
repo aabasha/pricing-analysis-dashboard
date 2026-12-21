@@ -80,7 +80,7 @@ strml.divider()
 
 strml.dataframe(
     filtered_df,
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
     column_config={
         "shipment_id": strml.column_config.TextColumn("Shipment ID"),
