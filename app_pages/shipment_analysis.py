@@ -12,10 +12,13 @@ df = get_processed_shipments()
 # Country filter
 countries = ["All Countries"] + sorted(df["country"].unique().tolist())
 
-selected_country = strml.selectbox(
+strml.sidebar.header("Shipment Filters")
+selected_country = strml.sidebar.selectbox(
     "Select Country",
     options=countries
 )
+
+
 # Weight range filter
 min_weight = float(df["weight"].min())
 max_weight = float(df["weight"].max())
@@ -32,6 +35,20 @@ if selected_country != "All Countries":
 else:
     filtered_df = df
 
+# Profitability status filter
+statuses = ["All"] + sorted(
+    filtered_df["profitability_status"].unique().tolist()
+)
+
+selected_status = strml.selectbox(
+    "Profitability Status",
+    options=statuses
+)
+
+if selected_status != "All":
+    filtered_df = filtered_df[
+        filtered_df["profitability_status"] == selected_status
+    ]
 # Calculate filtered shipment KPIs
 total_shipments = len(filtered_df)
 total_revenue = filtered_df["total_revenue"].sum()
@@ -46,6 +63,8 @@ filtered_df = filtered_df[
     (filtered_df["weight"] >= selected_weight[0])
     & (filtered_df["weight"] <= selected_weight[1])
 ]
+
+
 strml.divider()
 strml.subheader("Shipment Performance")
 
@@ -61,6 +80,55 @@ strml.divider()
 
 strml.dataframe(
     filtered_df,
-    width="stretch",
-    hide_index=True
+    use_container_width=True,
+    hide_index=True,
+    column_config={
+        "shipment_id": strml.column_config.TextColumn("Shipment ID"),
+        "country": strml.column_config.TextColumn("Country"),
+        "country_code": strml.column_config.TextColumn("Country Code"),
+
+        "weight": strml.column_config.NumberColumn(
+            "Weight (kg)",
+            format="%.2f"
+        ),
+
+        "cost": strml.column_config.NumberColumn(
+            "Unit Cost",
+            format="$%.2f"
+        ),
+
+        "selling_price": strml.column_config.NumberColumn(
+            "Selling Price",
+            format="$%.2f"
+        ),
+
+        "quantity": strml.column_config.NumberColumn(
+            "Quantity",
+            format="%d"
+        ),
+
+        "total_revenue": strml.column_config.NumberColumn(
+            "Total Revenue",
+            format="$%.2f"
+        ),
+
+        "total_cost": strml.column_config.NumberColumn(
+            "Total Cost",
+            format="$%.2f"
+        ),
+
+        "total_profit": strml.column_config.NumberColumn(
+            "Total Profit",
+            format="$%.2f"
+        ),
+
+        "profit_margin": strml.column_config.NumberColumn(
+            "Profit Margin",
+            format="%.2f%%"
+        ),
+
+        "profitability_status": strml.column_config.TextColumn(
+            "Profitability Status"
+        )
+    }
 )

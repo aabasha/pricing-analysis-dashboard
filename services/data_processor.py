@@ -22,9 +22,20 @@ def process_shipments(df: pandas) -> pandas:
         df["total_profit"] / df["total_revenue"]
     ) * 100
 
+    df["profitability_status"] = df["profit_margin"].apply(
+        classify_profitability
+    )
     return df
 
 
+def classify_profitability(margin):
+    if margin >= 30:
+        return "High"
+
+    if margin >= 20:
+        return "Moderate"
+
+    return "Low"
 # print(f"Dataset: {df}")
 
 # print("\nDataset Information:")
