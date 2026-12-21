@@ -1,5 +1,90 @@
 import streamlit as st
+import pandas as pd
 
 st.title("Data Management")
-
 st.write("Import, validate, and manage shipment data.")
+
+st.divider()
+
+st.subheader("Upload Shipment Data")
+
+uploaded_file = st.file_uploader(
+    "Choose a CSV file",
+    type=["csv"],
+    help="Upload a CSV file containing shipment records."
+)
+
+if uploaded_file is not None:
+
+    uploaded_df = pd.read_csv(uploaded_file)
+
+    required_columns = [
+        "shipment_id",
+        "country",
+        "weight",
+        "cost",
+        "selling_price",
+        "quantity"
+    ]
+
+    missing_columns = [
+        column
+        for column in required_columns
+        if column not in uploaded_df.columns
+    ]
+
+    if missing_columns:
+        st.error(f"Missing required columns: {missing_columns}")
+
+    else:
+        st.success("CSV structure validation passed.")
+
+        numeric_columns = [
+            "weight",
+            "cost",
+            "selling_price",
+            "quantity"
+        ]
+
+        errors = []
+
+        # Check for missing values
+        if uploaded_df[required_columns].isnull().any().any():
+            errors.append("The CSV contains missing values.")
+
+        # Check business rules
+        if (uploaded_df["weight"] <= 0).any():
+            errors.append("Weight must be greater than zero.")
+
+        if (uploaded_df["cost"] < 0).any():
+            errors.append("Cost cannot be negative.")
+
+        if (uploaded_df["selling_price"] <= 0).any():
+            errors.append("Selling price must be greater than zero.")
+
+        if (uploaded_df["quantity"] <= 0).any():
+            errors.append("Quantity must be greater than zero.")
+
+        if (uploaded_df["quantity"] % 1 != 0).any():
+            errors.append("Quantity must contain whole numbers.")
+
+        # Check numeric columns
+        for column in numeric_columns:
+            if not pd.api.types.is_numeric_dtype(uploaded_df[column]):
+                errors.append(
+                    f"Column '{column}' must contain numeric values."
+                )
+
+        if errors:
+            for error in errors:
+                st.error(error)
+        else:
+            st.success("Data validation passed.")
+
+        st.subheader("Data Preview")
+
+        st.dataframe(
+            uploaded_df,
+            use_container_width=True,
+            hide_index=True
+        )
