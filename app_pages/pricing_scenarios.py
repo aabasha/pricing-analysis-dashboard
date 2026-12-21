@@ -9,7 +9,9 @@ from services.pricing_engine import (
     calculate_profit_break_even_volume,
     comapare_pricing_scenario
 )
-from ui.charts import plot_profit_comparison
+from ui.charts import plot_profit_comparison, plot_revenue_comparison
+
+
 strml.title("Pricing Scenarios")
 strml.subheader("Pricing Performance Analysis")
 
@@ -260,7 +262,38 @@ if strml.session_state.scenarios:
     strml.dataframe(
         comparison_df,
         width="stretch",
-        hide_index=True
+        hide_index=True,
+        column_config={
+            "Scenario": strml.column_config.TextColumn("Scenario"),
+            "Price Adjustment (%)": strml.column_config.NumberColumn(
+                "Price Adjustment",
+                format="%.1f%%"
+            ),
+            "Volume Adjustment (%)": strml.column_config.NumberColumn(
+                "Volume Adjustment",
+                format="%.1f%%"
+            ),
+            "Quantity": strml.column_config.NumberColumn(
+                "Quantity",
+                format="%d"
+            ),
+            "Revenue": strml.column_config.NumberColumn(
+                "Revenue",
+                format="$%.2f"
+            ),
+            "Cost": strml.column_config.NumberColumn(
+                "Cost",
+                format="$%.2f"
+            ),
+            "Profit": strml.column_config.NumberColumn(
+                "Profit",
+                format="$%.2f"
+            ),
+            "Profit Margin (%)": strml.column_config.NumberColumn(
+                "Profit Margin",
+                format="%.2f%%"
+            )
+        }
     )
 
     strml.subheader("Profit Comparison")
@@ -280,6 +313,27 @@ if strml.session_state.scenarios:
     fig = plot_profit_comparison(chart_df)
 
     strml.plotly_chart(fig, width="stretch")
+
+    revenue_chart_df = comparison_df[["Scenario", "Revenue"]].copy()
+
+    baseline_revenue_row = pd.DataFrame([{
+        "Scenario": "Baseline",
+        "Revenue": baseline_revenue
+    }])
+
+    revenue_chart_df = pd.concat(
+        [baseline_revenue_row, revenue_chart_df],
+        ignore_index=True
+    )
+
+    strml.subheader("Revenue Comparison")
+
+    revenue_fig = plot_revenue_comparison(revenue_chart_df)
+
+    strml.plotly_chart(
+        revenue_fig,
+        width="stretch"
+    )
 
 else:
     strml.info("Create at least one scenario to compare results.")

@@ -107,3 +107,21 @@ def plot_profit_comparison(df):
     )
 
     return fig
+
+
+def plot_revenue_comparison(df):
+    fig = px.bar(
+        df,
+        x="Scenario",
+        y="Revenue",
+        text_auto=".2f",
+        title="Revenue by Pricing Scenario"
+    )
+
+    fig.update_layout(
+        yaxis_title="Revenue ($)",
+        xaxis_title="",
+        showlegend=False
+    )
+
+    return fig
