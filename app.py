@@ -1,8 +1,8 @@
 import pandas as pd
 import streamlit as strmlit
-from database.repository import get_all_shipments
 
-from services.resources import get_database_engine
+
+from services.resources import load_shipments
 
 from services.data_processor import process_shipments
 from services.pricing_engine import (calculate_pricing_scenario,
@@ -29,8 +29,7 @@ strmlit.divider()
 # ------------------------------------
 # load and Process Data
 # ------------------------------------
-engine = get_database_engine()
-df = get_all_shipments(engine)
+df = load_shipments()
 df = process_shipments(df)
 
 
