@@ -2,7 +2,7 @@ import streamlit as strmlt
 
 from services.resources import load_shipments
 from services.data_processor import process_shipments
-from ui.charts import create_revenue_chart, create_profit_chart
+from ui.charts import create_revenue_chart, create_profit_chart, create_profit_margin_chart
 
 strmlt.title("Pricing Analysis Dashboard")
 strmlt.subheader("Business Performance Overview")
@@ -87,3 +87,14 @@ with col2:
         profit_chart,
         width="stretch"
     )
+
+# profit Margin Analysis
+strmlt.divider()
+strmlt.subheader("Profitability Efficiency")
+
+margin_chart = create_profit_margin_chart(country_performance)
+
+strmlt.plotly_chart(
+    margin_chart,
+    width="stretch"
+)

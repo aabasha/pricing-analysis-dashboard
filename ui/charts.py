@@ -58,3 +58,34 @@ def create_profit_chart(df):
         )
     )
     return fig
+
+
+def create_profit_margin_chart(df):
+    fig = px.bar(
+        df,
+        x="country",
+        y="profit_margin",
+        title="Profit Margin by Country",
+        labels={
+            "country": "Country",
+            "profit_margin": "Profit Margin (%)"
+        },
+        text_auto=".2f"
+    )
+
+    fig.update_layout(
+        yaxis_title="Profit Margin (%)",
+        xaxis_title="Country"
+    )
+
+    fig.update_traces(
+        texttemplate="%{y:.2f}%",
+        textposition="outside",
+        hovertemplate=(
+            "Country: %{x}<br>"
+            "Profit Margin: %{y:.2f}%"
+            "<extra></extra>"
+        )
+    )
+
+    return fig
