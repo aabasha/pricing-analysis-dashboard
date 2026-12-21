@@ -7,33 +7,29 @@ from database.models import Shipment, Country
 from database.connection import create_database_engine
 
 
-def get_all_shipments():
-    engine = create_database_engine()
+def get_all_shipments(engine):
 
-    try:
-        with engine.connect() as connection:
-            query = """
-                    SELECT
-                        s.shipment_id,
-                        c.country_name AS country,
-                        c.country_code,
-                        s.weight,
-                        s.cost,
-                        s.selling_price,
-                        s.quantity
-                    FROM shipments s
-                    JOIN countries c
-                        ON s.country_id = c.id
-                    ORDER BY s.shipment_id                    
+    with engine.connect() as connection:
+        query = """
+                SELECT
+                    s.shipment_id,
+                    c.country_name AS country,
+                    c.country_code,
+                    s.weight,
+                    s.cost,
+                    s.selling_price,
+                    s.quantity
+                FROM shipments s
+                JOIN countries c
+                    ON s.country_id = c.id
+                ORDER BY s.shipment_id                    
             """
-            df = pd.read_sql(
-                query,
-                connection
-            )
+        df = pd.read_sql(
+            query,
+            connection
+        )
 
-        return df
-    finally:
-        engine.dispose()
+    return df
 
 
 COUNTRY_MAPPING = {

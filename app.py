@@ -2,6 +2,8 @@ import pandas as pd
 import streamlit as strmlit
 from database.repository import get_all_shipments
 
+from services.resources import get_database_engine
+
 from services.data_processor import process_shipments
 from services.pricing_engine import (calculate_pricing_scenario,
                                      calculate_profit_break_even_volume,
@@ -27,8 +29,8 @@ strmlit.divider()
 # ------------------------------------
 # load and Process Data
 # ------------------------------------
-
-df = get_all_shipments()
+engine = get_database_engine()
+df = get_all_shipments(engine)
 df = process_shipments(df)
 
 
@@ -83,7 +85,7 @@ strmlit.subheader("Shipment Details")
 
 strmlit.dataframe(
     filtered_df,
-    use_container_width=True
+    width="stretch"
 )
 
 strmlit.divider()
