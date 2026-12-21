@@ -46,8 +46,17 @@ class Shipment(Base):
         nullable=False
     )
 
-    country: Mapped[float] = mapped_column(
+    country_id: Mapped[float] = mapped_column(
         ForeignKey("countries.id"),
+        nullable=False
+    )
+
+    country: Mapped["Country"] = relationship(
+        back_populates="shipments"
+    )
+
+    weight: Mapped[float] = mapped_column(
+        Numeric(10, 2),
         nullable=False
     )
 
