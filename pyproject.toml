@@ -1,17 +1,23 @@
 [project]
 name = "pricing-analysis-dashboard"
 version = "0.1.0"
-description = "Add your description here"
+description = "Pricing Analysis Dashboard"
 readme = "README.md"
 authors = [
     { name = "Abdallah Albasha", email = "aa.basha@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "pandas",
+    "psycopg[binary]>=3.3.10",
+    "sqlalchemy>=2.1.10",
+    "streamlit",
+]
 
-[project.scripts]
-pricing-analysis-dashboard = "pricing_analysis_dashboard:main"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["uv_build>=0.13.14,<0.14.0"]
-build-backend = "uv_build"
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

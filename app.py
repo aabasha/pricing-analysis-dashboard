@@ -1,10 +1,11 @@
 import pandas as pnds
 import streamlit as strmlit
 
-from data_processor import process_shipments
-from pricing_engine import (calculate_pricing_scenario,
-                            calculate_profit_break_even_volume
-                            )
+from services.data_processor import process_shipments
+from services.pricing_engine import (calculate_pricing_scenario,
+                                     calculate_profit_break_even_volume,
+                                     comapare_pricing_scenario
+                                     )
 
 # Page Configuration
 # ------------------------------------
@@ -207,7 +208,7 @@ col4.metric(
 
 col5.metric(
     "Projected Shipments",
-    f"{projected_quantity:,}"
+    f"{projected_quantity:,.0f}"
 )
 
 col6.metric(
@@ -215,4 +216,47 @@ col6.metric(
     f"{break_even_volume:.2f}%"
     if break_even_volume is not None
     else "N/A"
+)
+
+
+# ------------------------------------
+# Pricing Scenario Comparison
+# ------------------------------------
+
+strmlit.divider()
+
+strmlit.subheader("Pricing Scenario Comparison")
+
+scenarios = [
+    {
+        "name": "Baseline",
+        "price_adjustment": 0,
+        "volume_adjustment": 0
+    },
+    {
+        "name": "Conservation",
+        "price_adjustment": 5,
+        "volume_adjustment": -10
+    },
+    {
+        "name": "Moderate",
+        "price_adjustment": 5,
+        "volume_adjustment": -5
+    },
+    {
+        "name": "Optimistic",
+        "price_adjustment": 5,
+        "volume_adjustment": 0
+    }
+]
+
+comparison_df = comapare_pricing_scenario(
+    filtered_df,
+    scenarios
+)
+
+strmlit.dataframe(
+    comparison_df,
+    width="stretch",
+    hide_index=True
 )
