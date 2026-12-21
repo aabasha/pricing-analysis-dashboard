@@ -1,5 +1,6 @@
-import pandas as pnds
+import pandas as pd
 import streamlit as strmlit
+from database.repository import get_all_shipments
 
 from services.data_processor import process_shipments
 from services.pricing_engine import (calculate_pricing_scenario,
@@ -27,7 +28,7 @@ strmlit.divider()
 # load and Process Data
 # ------------------------------------
 
-df = pnds.read_csv("data/shipments_01.csv")
+df = get_all_shipments()
 df = process_shipments(df)
 
 

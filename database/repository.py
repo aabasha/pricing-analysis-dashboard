@@ -15,7 +15,7 @@ def get_all_shipments():
             query = """
                     SELECT
                         s.shipment_id,
-                        c.country_name,
+                        c.country_name AS country,
                         c.country_code,
                         s.weight,
                         s.cost,
