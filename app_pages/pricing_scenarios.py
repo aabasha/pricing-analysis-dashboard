@@ -4,7 +4,7 @@ from services.data_processor import (
     get_processed_shipments,
     process_shipments
 )
-
+from services.pricing_engine import calculate_profit_break_even_volume
 
 strml.title("Pricing Scenarios")
 strml.subheader("Pricing Performance Analysis")
@@ -115,3 +115,21 @@ col5.metric(
     f"{scenario_quantity:,}",
     delta=f"{scenario_quantity - baseline_quantity:+,}"
 )
+# Break-even volume analysis
+strml.divider()
+strml.subheader("Break-Even Volume Analysis")
+
+max_volume_decline = calculate_profit_break_even_volume(
+    df,
+    price_adjustment
+)
+
+if max_volume_decline is not None:
+    strml.metric(
+        "Maximum Tolerable Volume Decline",
+        f"{max_volume_decline:.2f}%"
+    )
+else:
+    strml.info(
+        "The current price adjustment does not improve baseline profit."
+    )
